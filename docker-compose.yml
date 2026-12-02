@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:17
+    container_name: reserva-salas-db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${DB_USER:-app_reservas}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-1234}
+      POSTGRES_DB: ${DB_NAME:-reserva_salas}
+      TZ: America/Sao_Paulo
+      PGTZ: America/Sao_Paulo
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-app_reservas} -d ${DB_NAME:-reserva_salas}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

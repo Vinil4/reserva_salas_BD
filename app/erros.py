@@ -1,0 +1,2 @@
+class ErroBanco(Exception):
+    pass
