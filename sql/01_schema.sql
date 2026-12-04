@@ -9,9 +9,9 @@ DROP TABLE IF EXISTS usuario CASCADE;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE TYPE estado_conservacao_tipo AS ENUM ('BOM', 'REGULAR', 'RUIM');
 CREATE TYPE status_reserva AS ENUM ('ATIVA', 'CANCELADA');
-CREATE TYPE log_operacao AS ENUM ('INSERCAO', 'MODIFICACAO', 'CANCELAMENTO';)
+CREATE TYPE log_operacao AS ENUM ('INSERCAO', 'MODIFICACAO', 'CANCELAMENTO');
 
-CREATE TABLE salas(
+CREATE TABLE sala(
     codigo VARCHAR(80) NOT NULL PRIMARY KEY,
     andar INTEGER NOT NULL,
     centro VARCHAR(80) NOT NULL,
@@ -20,8 +20,8 @@ CREATE TABLE salas(
 
     CONSTRAINT chk_capacidade_valida CHECK (capacidade > 0),
     CONSTRAINT chk_nome_valido CHECK (trim(nome) <> ''),
-    CONSTRAINT chk_codigo_valido CHECK (trim(nome) <> ''),
-    CONSTRAINT chk_centro_valido CHECK (trim(nome) <> ''),
+    CONSTRAINT chk_codigo_valido CHECK (trim(codigo) <> ''),
+    CONSTRAINT chk_centro_valido CHECK (trim(centro) <> ''),
     CONSTRAINT chk_sala_existe UNIQUE (centro, andar, nome)
 );
 
@@ -50,7 +50,7 @@ CREATE TABLE recurso(
 );
 
 CREATE TABLE sala_recurso(
-    cod_sala VARCHAR(80) NOT NULL REFERENCES salas(codigo) ON DELETE CASCADE,
+    cod_sala VARCHAR(80) NOT NULL REFERENCES sala(codigo) ON DELETE CASCADE,
     cod_recurso INTEGER NOT NULL REFERENCES recurso(cod_recurso) ON DELETE CASCADE,
     quantidade INTEGER NOT NULL DEFAULT 1,
     estado_conservacao estado_conservacao_tipo NOT NULL DEFAULT 'BOM',
@@ -81,12 +81,12 @@ CREATE TABLE reserva(
     CONSTRAINT chk_participantes_valido CHECK (participantes > 0),
     CONSTRAINT chk_data_valida CHECK (data_reserva >= CURRENT_DATE),
     CONSTRAINT chk_horario_valido CHECK (hora_fim > hora_inicio),
-    CONSTRAINT chk_intervalo_reserva CHECK (hora_fim - hora_inicio <= intervalo '4 hours'),
+    CONSTRAINT chk_intervalo_reserva CHECK (hora_fim - hora_inicio <= INTERVAL '4 hours'),
     CONSTRAINT chk_reserva_hora CHECK (hora_inicio >= '08:00' AND hora_fim <= '18:00'),
     CONSTRAINT chk_reserva_conflito EXCLUDE USING gist (
         cod_sala WITH =,
         periodo WITH &&
-    ) WHERE (status = 'ATIVA')
+    ) WHERE (reserva_status = 'ATIVA')
 );
 
 CREATE TABLE log_reserva(
@@ -94,5 +94,4 @@ CREATE TABLE log_reserva(
     cod_reserva INTEGER NOT NULL REFERENCES reserva(cod_reserva) ON DELETE RESTRICT,
     operacao log_operacao NOT NULL,
     data_hora timestamptz NOT NULL DEFAULT now()
-
 )
