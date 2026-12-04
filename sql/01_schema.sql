@@ -9,7 +9,6 @@ DROP TABLE IF EXISTS usuario CASCADE;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE TYPE estado_conservacao_tipo AS ENUM ('BOM', 'REGULAR', 'RUIM');
 CREATE TYPE status_reserva AS ENUM ('ATIVA', 'CANCELADA');
-CREATE TYPE log_operacao AS ENUM ('INSERCAO', 'MODIFICACAO', 'CANCELAMENTO');
 
 CREATE TABLE sala(
     codigo VARCHAR(80) NOT NULL PRIMARY KEY,
@@ -92,6 +91,36 @@ CREATE TABLE reserva(
 CREATE TABLE log_reserva(
     cod_log INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     cod_reserva INTEGER NOT NULL REFERENCES reserva(cod_reserva) ON DELETE RESTRICT,
-    operacao log_operacao NOT NULL,
+    autor VARCHAR(20) NOT NULL,
+    operacao VARCHAR(6) NOT NULL,
     data_hora timestamptz NOT NULL DEFAULT now()
-)
+);
+
+CREATE OR REPLACE FUNCTION auditoria_func()
+RETURNS TRIGGER
+AS $$
+DECLARE
+    v_cod_reserva INTEGER;
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        v_cod_reserva := OLD.cod_reserva;
+    ELSE
+        v_cod_reserva := NEW.cod_reserva;
+    END IF;
+
+	INSERT INTO log_reserva(cod_reserva, autor, operacao)
+   	VALUES (v_cod_reserva , user, TG_OP);
+
+    IF TG_OP = 'DELETE' THEN
+    	RETURN OLD;
+    ELSE
+    	RETURN NEW;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER auditoria
+AFTER INSERT OR UPDATE OR DELETE
+ON reserva
+FOR EACH ROW
+EXECUTE FUNCTION auditoria_func()
