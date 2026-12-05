@@ -82,7 +82,7 @@ class TelaCancelaReserva(Screen):
     def on_mount(self) -> None:
         self.query_one("#matricula", Input).border_title = "Matrícula"
         self.query_one("#tabela", DataTable).add_columns(
-            "Reserva", "Sala", "Data", "Início", "Fim", "Participantes", "Finalidade", "Status"
+            "Reserva", "Sala", "Data", "Início", "Fim", "Participantes", "Objetivo", "Status"
         )
         self.sub_title = "Digite a matrícula e Enter. Depois escolha a reserva e Enter."
         self.query_one("#matricula", Input).focus()
@@ -108,8 +108,8 @@ class TelaCancelaReserva(Screen):
                 f"{linha['hora_inicio']:%H:%M}",
                 f"{linha['hora_fim']:%H:%M}",
                 str(linha["participantes"]),
-                linha["finalidade"] or "",
-                linha["status"],
+                linha["objetivo"] or "",
+                linha["reserva_status"],
                 key=str(linha["cod_reserva"]),
             )
         self.sub_title = f"Matrícula {self.matricula}: {tabela.row_count} reserva(s). Enter numa linha para cancelar."

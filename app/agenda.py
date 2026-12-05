@@ -38,7 +38,7 @@ class TelaAgenda(Screen):
 
     def compose(self) -> ComposeResult:
         yield Header()
-        salas = [(f"{s['cod_sala']} - {s['nome']} ({s['centro']}, {s['andar']}º andar)", s["cod_sala"])
+        salas = [(f"{s['codigo']} - {s['nome']} ({s['centro']}, {s['andar']}º andar)", s["codigo"])
                  for s in fonte.listar_salas()]
         with Horizontal(id="filtros"):
             yield Select(salas, prompt="Todas as salas", id="sala")
@@ -56,7 +56,7 @@ class TelaAgenda(Screen):
     def on_mount(self) -> None:
         self.query_one("#data", Input).border_title = "Data"
         self.query_one("#tabela", DataTable).add_columns(
-            "Reserva", "Sala", "Início", "Fim", "Usuário", "Participantes", "Finalidade", "Status"
+            "Reserva", "Sala", "Início", "Fim", "Usuário", "Participantes", "Objetivo", "Status"
         )
         self.sub_title = "Digite a data e clique em Consultar."
         self.query_one("#data", Input).focus()
@@ -114,8 +114,8 @@ class TelaAgenda(Screen):
                 f"{linha['hora_fim']:%H:%M}",
                 linha["usuario"],
                 str(linha["participantes"]),
-                linha["finalidade"] or "",
-                linha["status"],
+                linha["objetivo"] or "",
+                linha["reserva_status"],
                 key=str(linha["cod_reserva"]),
             )
 

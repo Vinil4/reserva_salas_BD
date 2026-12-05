@@ -34,8 +34,8 @@ class TelaCriaReserva(Screen):
 
     def compose(self) -> ComposeResult:
         yield Header()
-        salas = [(f"{s['cod_sala']} - {s['nome']} ({s['centro']}, {s['andar']}º andar, "
-                  f"{s['capacidade']} lugares)", s["cod_sala"])
+        salas = [(f"{s['codigo']} - {s['nome']} ({s['centro']}, {s['andar']}º andar, "
+                  f"{s['capacidade']} lugares)", s["codigo"])
                  for s in fonte.listar_salas()]
         with VerticalScroll(id="formulario"):
             yield Select(salas, prompt="Escolha a sala", id="sala")
@@ -47,7 +47,7 @@ class TelaCriaReserva(Screen):
             with Horizontal(classes="linha"):
                 yield Input(placeholder="ex.: 20230001", type="integer", id="matricula")
                 yield Input(placeholder="ex.: 20", type="integer", id="participantes")
-            yield Input(placeholder="opcional", id="finalidade")
+            yield Input(placeholder="opcional", id="objetivo")
             yield Button("Reservar", id="reservar", variant="primary")
         yield Footer()
 
@@ -58,7 +58,7 @@ class TelaCriaReserva(Screen):
             "#fim": "Fim",
             "#matricula": "Matrícula",
             "#participantes": "Participantes",
-            "#finalidade": "Finalidade",
+            "#objetivo": "Objetivo",
         }
         for seletor, titulo in titulos.items():
             self.query_one(seletor, Input).border_title = titulo
@@ -120,7 +120,7 @@ class TelaCriaReserva(Screen):
             self._erro("#participantes", "Informe a quantidade de participantes.")
             return
 
-        finalidade = self._texto("#finalidade") or None
+        objetivo = self._texto("#objetivo") or None
 
         try:
             novo_cod = fonte.criar_reserva(
@@ -130,7 +130,7 @@ class TelaCriaReserva(Screen):
                 hora_inicio=hora_inicio,
                 hora_fim=hora_fim,
                 participantes=int(self._texto("#participantes")),
-                finalidade=finalidade,
+                objetivo=objetivo,
             )
         except ErroBanco as e:
             self.notify(str(e), title="Reserva recusada", severity="error", timeout=8)
@@ -138,6 +138,6 @@ class TelaCriaReserva(Screen):
 
         self.notify(f"Reserva #{novo_cod} criada: {dia:%d/%m} {hora_inicio:%H:%M}–{hora_fim:%H:%M}",
                     title="Pronto")
-        for seletor in ("#inicio", "#fim", "#participantes", "#finalidade"):
+        for seletor in ("#inicio", "#fim", "#participantes", "#objetivo"):
             self.query_one(seletor, Input).value = ""
         self.query_one("#inicio").focus()

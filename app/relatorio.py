@@ -50,7 +50,7 @@ class DetalhesSala(ModalScreen[None]):
         s = self.sala
         with Vertical(id="caixa"):
             yield Static(
-                f"[b]{s['cod_sala']} - {s['nome']}[/b]\n"
+                f"[b]{s['codigo']} - {s['nome']}[/b]\n"
                 f"Centro: {s['centro']}   Andar: {s['andar']}   Capacidade: {s['capacidade']} lugares"
             )
             yield DataTable(id="recursos", cursor_type="row", zebra_stripes=True)
@@ -126,9 +126,9 @@ class TelaRelatorio(Screen):
             self.notify("Nenhuma sala na tabela.", severity="warning")
             return
         linha = tabela.coordinate_to_cell_key(tabela.cursor_coordinate).row_key
-        cod_sala = int(linha.value)
+        cod_sala = linha.value
         try:
-            sala = next(s for s in fonte.listar_salas() if s["cod_sala"] == cod_sala)
+            sala = next(s for s in fonte.listar_salas() if s["codigo"] == cod_sala)
             recursos = fonte.recursos_sala(cod_sala)
         except (ErroBanco, StopIteration) as e:
             self.notify(str(e) or "Sala não encontrada.", title="Erro nos detalhes", severity="error", timeout=8)

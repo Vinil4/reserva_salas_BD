@@ -48,10 +48,10 @@ class EditaReserva(ModalScreen[bool]):
 
     def compose(self) -> ComposeResult:
         r = self.reserva
-        salas = [(f"{s['cod_sala']} - {s['nome']} ({s['capacidade']} lugares)", s["cod_sala"])
+        salas = [(f"{s['codigo']} - {s['nome']} ({s['capacidade']} lugares)", s["codigo"])
                  for s in fonte.listar_salas()]
         with VerticalScroll(id="caixa"):
-            yield Static(f"[b]Editar reserva #{r['cod_reserva']}[/b]  ({r['usuario']}, {r['status']})")
+            yield Static(f"[b]Editar reserva #{r['cod_reserva']}[/b]  ({r['usuario']}, {r['reserva_status']})")
             yield Select(salas, value=r["cod_sala"], prompt="Escolha a sala", id="sala")
             with Horizontal(classes="linha"):
                 yield MaskedInput(template="00/00/0000", value=f"{r['data_reserva']:%d/%m/%Y}",
@@ -63,7 +63,7 @@ class EditaReserva(ModalScreen[bool]):
             with Horizontal(classes="linha"):
                 yield Input(placeholder="quem está editando", type="integer", id="matricula")
                 yield Input(value=str(r["participantes"]), type="integer", id="participantes")
-            yield Input(value=r["finalidade"] or "", placeholder="opcional", id="finalidade")
+            yield Input(value=r["objetivo"] or "", placeholder="opcional", id="objetivo")
             with Horizontal(id="botoes"):
                 yield Button("Salvar", id="salvar", variant="primary")
                 yield Button("Fechar (esc)", id="fechar")
@@ -75,7 +75,7 @@ class EditaReserva(ModalScreen[bool]):
             "#fim": "Fim",
             "#matricula": "Sua matrícula",
             "#participantes": "Participantes",
-            "#finalidade": "Finalidade",
+            "#objetivo": "Objetivo",
         }
         for seletor, titulo in titulos.items():
             self.query_one(seletor, Input).border_title = titulo
@@ -140,7 +140,7 @@ class EditaReserva(ModalScreen[bool]):
                 hora_inicio=hora_inicio,
                 hora_fim=hora_fim,
                 participantes=int(self._texto("#participantes")),
-                finalidade=self._texto("#finalidade") or None,
+                objetivo=self._texto("#objetivo") or None,
             )
         except ErroBanco as e:
             self.notify(str(e), title="Edição recusada", severity="error", timeout=8)
