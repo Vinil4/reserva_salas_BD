@@ -4,13 +4,16 @@ DROP VIEW IF EXISTS v_reservas_usuario CASCADE;
 
 CREATE VIEW v_agenda_dia AS
 SELECT
+    r.cod_reserva as codigo_reserva,
     s.nome as sala,
     s.codigo as codigo_sala,
     r.data_reserva as data,
     r.hora_inicio as inicio,
     r.hora_fim as fim,
     r.objetivo as objetivo,
-    u.nome as responsavel
+    u.nome as responsavel,
+    r.participantes as participantes,
+    r.reserva_status as status
 FROM reserva r
 JOIN usuario u ON u.matricula = r.matricula_usuario
 JOIN sala s ON s.codigo = r.cod_sala
@@ -23,7 +26,9 @@ SELECT
     u.cargo as cargo,
     r.cod_reserva as codigo_reserva,
     s.nome as sala,
+    s.codigo as codigo_sala,
     r.objetivo as objetivo,
+    r.participantes as participantes,
     r.data_reserva as data,
     r.hora_inicio as inicio,
     r.hora_fim as fim,

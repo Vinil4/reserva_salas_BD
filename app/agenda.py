@@ -103,20 +103,20 @@ class TelaAgenda(Screen):
             self.notify(str(e), title="Erro na consulta", severity="error", timeout=8)
             return
 
-        self.linhas = {str(linha["cod_reserva"]): linha for linha in linhas}
+        self.linhas = {str(linha["codigo_reserva"]): linha for linha in linhas}
         tabela = self.query_one("#tabela", DataTable)
         tabela.clear()
         for linha in linhas:
             tabela.add_row(
-                f"#{linha['cod_reserva']}",
-                f"{linha['cod_sala']} - {linha['sala']}",
-                f"{linha['hora_inicio']:%H:%M}",
-                f"{linha['hora_fim']:%H:%M}",
-                linha["usuario"],
+                f"#{linha['codigo_reserva']}",
+                f"{linha['codigo_sala']} - {linha['sala']}",
+                f"{linha['inicio']:%H:%M}",
+                f"{linha['fim']:%H:%M}",
+                linha["responsavel"],
                 str(linha["participantes"]),
                 linha["objetivo"] or "",
-                linha["reserva_status"],
-                key=str(linha["cod_reserva"]),
+                linha["status"],
+                key=str(linha["codigo_reserva"]),
             )
 
         dia_semana = DIAS_SEMANA[dia.weekday()]

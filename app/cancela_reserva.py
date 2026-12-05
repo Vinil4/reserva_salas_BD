@@ -102,15 +102,15 @@ class TelaCancelaReserva(Screen):
             return
         for linha in fonte.reservas_usuario(self.matricula):
             tabela.add_row(
-                f"#{linha['cod_reserva']}",
-                f"{linha['cod_sala']} - {linha['sala']}",
-                f"{linha['data_reserva']:%d/%m/%Y}",
-                f"{linha['hora_inicio']:%H:%M}",
-                f"{linha['hora_fim']:%H:%M}",
+                f"#{linha['codigo_reserva']}",
+                f"{linha['codigo_sala']} - {linha['sala']}",
+                f"{linha['data']:%d/%m/%Y}",
+                f"{linha['inicio']:%H:%M}",
+                f"{linha['fim']:%H:%M}",
                 str(linha["participantes"]),
                 linha["objetivo"] or "",
-                linha["reserva_status"],
-                key=str(linha["cod_reserva"]),
+                linha["status"],
+                key=str(linha["codigo_reserva"]),
             )
         self.sub_title = f"Matrícula {self.matricula}: {tabela.row_count} reserva(s). Enter numa linha para cancelar."
         if tabela.row_count == 0:

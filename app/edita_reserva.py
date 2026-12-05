@@ -51,14 +51,14 @@ class EditaReserva(ModalScreen[bool]):
         salas = [(f"{s['codigo']} - {s['nome']} ({s['capacidade']} lugares)", s["codigo"])
                  for s in fonte.listar_salas()]
         with VerticalScroll(id="caixa"):
-            yield Static(f"[b]Editar reserva #{r['cod_reserva']}[/b]  ({r['usuario']}, {r['reserva_status']})")
-            yield Select(salas, value=r["cod_sala"], prompt="Escolha a sala", id="sala")
+            yield Static(f"[b]Editar reserva #{r['codigo_reserva']}[/b]  ({r['responsavel']}, {r['status']})")
+            yield Select(salas, value=r["codigo_sala"], prompt="Escolha a sala", id="sala")
             with Horizontal(classes="linha"):
-                yield MaskedInput(template="00/00/0000", value=f"{r['data_reserva']:%d/%m/%Y}",
+                yield MaskedInput(template="00/00/0000", value=f"{r['data']:%d/%m/%Y}",
                                   placeholder="DD/MM/AAAA", id="dia")
-                yield MaskedInput(template="00:00", value=f"{r['hora_inicio']:%H:%M}",
+                yield MaskedInput(template="00:00", value=f"{r['inicio']:%H:%M}",
                                   placeholder="HH:MM", id="inicio")
-                yield MaskedInput(template="00:00", value=f"{r['hora_fim']:%H:%M}",
+                yield MaskedInput(template="00:00", value=f"{r['fim']:%H:%M}",
                                   placeholder="HH:MM", id="fim")
             with Horizontal(classes="linha"):
                 yield Input(placeholder="quem está editando", type="integer", id="matricula")
@@ -133,7 +133,7 @@ class EditaReserva(ModalScreen[bool]):
 
         try:
             fonte.editar_reserva(
-                cod_reserva=self.reserva["cod_reserva"],
+                cod_reserva=self.reserva["codigo_reserva"],
                 matricula=int(self._texto("#matricula")),
                 cod_sala=sala.value,
                 data_reserva=dia,
@@ -146,5 +146,5 @@ class EditaReserva(ModalScreen[bool]):
             self.notify(str(e), title="Edição recusada", severity="error", timeout=8)
             return
 
-        self.notify(f"Reserva #{self.reserva['cod_reserva']} alterada.", title="Pronto")
+        self.notify(f"Reserva #{self.reserva['codigo_reserva']} alterada.", title="Pronto")
         self.dismiss(True)
