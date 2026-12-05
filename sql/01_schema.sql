@@ -123,4 +123,51 @@ CREATE TRIGGER auditoria
 AFTER INSERT OR UPDATE OR DELETE
 ON reserva
 FOR EACH ROW
-EXECUTE FUNCTION auditoria_func()
+EXECUTE FUNCTION auditoria_func();
+
+CREATE OR REPLACE FUNCTION reg_func()
+RETURNS TRIGGER
+AS $$
+DECLARE
+    cod_reserva_upd INTEGER;
+    is_future_res BOOLEAN;
+    can_make_future_res BOOLEAN;
+    used_matriculas INTEGER[];
+BEGIN
+    IF TG_OP = 'UPDATE' THEN
+        cod_reserva_upd  := OLD.cod_reserva;
+        used_matriculas := ARRAY[OLD.matricula_usuario, NEW.matricula_usuario];
+    ELSE
+        cod_reserva_upd := -1;
+        used_matriculas := ARRAY[NEW.matricula_usuario];
+    END IF;
+
+    PERFORM 1
+    FROM usuario
+    WHERE matricula = ANY(used_matriculas)
+    ORDER BY matricula
+    FOR UPDATE;
+
+    is_future_res := (NEW.data_reserva + NEW.hora_inicio) > (now() AT TIME ZONE 'America/Sao_Paulo');
+
+    can_make_future_res := ( ( SELECT COUNT(*)
+            FROM reserva
+            WHERE matricula_usuario = NEW.matricula_usuario
+                AND reserva_status <> 'CANCELADA'
+                AND cod_reserva <> cod_reserva_upd
+                AND (data_reserva + hora_inicio) > (now() AT TIME ZONE 'America/Sao_Paulo')
+            ) < 3 ) ;
+
+    IF ( is_future_res = true AND can_make_future_res = false) THEN
+        RAISE EXCEPTION 'Usuario % não pode ter mais de 3 matriculas futuras', NEW.matricula_usuario;
+    ELSE
+        RETURN NEW;
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER reg_negocio
+BEFORE INSERT OR UPDATE
+ON reserva
+FOR EACH ROW
+EXECUTE FUNCTION reg_func()
