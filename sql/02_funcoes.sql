@@ -97,3 +97,24 @@ BEFORE INSERT OR UPDATE
 ON reserva
 FOR EACH ROW
 EXECUTE FUNCTION reg_func();
+
+CREATE OR REPLACE FUNCTION taxa_ocupacao(p_sala VARCHAR(80), p_mes DATE)
+RETURNS NUMERIC(5,2)
+LANGUAGE PLPGSQL
+AS $$
+DECLARE
+    taxa NUMERIC(5, 2);
+    horas_dias CONSTANT INTEGER := 10;
+    dias_mes INTEGER;
+BEGIN
+    dias_mes := DATE_PART('days', 
+        p_mes
+        + '1 MONTH'::INTERVAL 
+        - '1 DAY'::INTERVAL
+    );
+    SELECT COALESCE((ocupacao_horas / (horas_dias * dias_mes)) * 100, 0) INTO taxa
+    FROM ocupacao_mensal o
+    WHERE o.sala = p_sala AND o.mes = p_mes;
+
+    RETURN taxa;
+END $$;
