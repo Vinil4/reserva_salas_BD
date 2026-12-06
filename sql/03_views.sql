@@ -41,6 +41,7 @@ CREATE MATERIALIZED VIEW ocupacao_mensal AS
 SELECT
     s.codigo as codigo,
     s.nome as sala,
+    DATE_TRUNC('month', r.data_reserva)::DATE AS mes,
     TRUNC(
         SUM(
             EXTRACT(EPOCH FROM (r.hora_fim - r.hora_inicio)) / 3600
@@ -49,5 +50,4 @@ SELECT
     ) as ocupacao_horas
 FROM reserva r
 JOIN sala s ON s.codigo = r.cod_sala
-WHERE r.data_reserva >= DATE_TRUNC('month', NOW()) AND r.data_reserva < DATE_TRUNC('month', NOW()) + INTERVAL '1 month'
-GROUP BY s.codigo, s.nome;
+GROUP BY DATE_TRUNC('month', r.data_reserva), s.codigo, s.nome;
