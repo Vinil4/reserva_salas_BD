@@ -1,11 +1,3 @@
--- LEMBRAR nas functions criar_reserva e editar_reserva, validar "não pode reservar no passado":
---   IF (p_data_reserva + p_hora_inicio) <= (now() AT TIME ZONE 'America/Sao_Paulo') THEN
---       RAISE EXCEPTION 'Não é possível reservar no passado.';
---   END IF;
--- Essa regra era o CHECK chk_data_valida (data_reserva >= CURRENT_DATE) do 01, retirado porque
---   o seed das 10 mil reservas precisa inserir reservas no passado, e o CHECK recusava todas;
---   o CHECK roda de novo em todo UPDATE: cancelar ou editar uma reserva de dias anteriores dava erro.
-
 CREATE OR REPLACE FUNCTION auditoria_func()
 RETURNS TRIGGER
 AS $$
@@ -97,6 +89,50 @@ BEFORE INSERT OR UPDATE
 ON reserva
 FOR EACH ROW
 EXECUTE FUNCTION reg_func();
+
+CREATE OR REPLACE PROCEDURE criar_reserva(IN p_matricula INTEGER, IN p_cod_sala VARCHAR(80), IN p_data DATE,
+    IN p_hora_inicio TIME, IN p_hora_fim TIME, IN p_participantes INTEGER, IN p_objetivo VARCHAR(80))
+LANGUAGE PLPGSQL
+AS $$
+DECLARE
+    v_sqlstate   TEXT;
+    v_constraint TEXT;
+    v_attr       TEXT;
+BEGIN
+    IF (p_data_reserva + p_hora_inicio) <= (now() AT TIME ZONE 'America/Sao_Paulo') THEN
+        RAISE EXCEPTION 'Não é possível reservar no passado.';
+    END IF;
+
+    INSERT INTO reserva
+    (matricula_usuario, cod_sala, data_reserva,
+     hora_inicio, hora_fim, participantes, objetivo)
+    VALUES (p_matricula, p_cod_sala, p_data, p_hora_inicio, p_hora_fim, p_participantes, p_objetivo);
+
+EXCEPTION
+    WHEN OTHERS THEN
+        GET STACKED DIAGNOSTICS
+            v_sqlstate   = RETURNED_SQLSTATE,
+            v_constraint = CONSTRAINT_NAME,
+            v_attr       = COLUMN_NAME;
+
+        IF v_sqlstate = '23502' THEN -- NOT NULL
+            RAISE EXCEPTION 'Valor % não foi informado', v_attr; 
+        ELSIF v_sqlstate = '23503' THEN -- FOREING KEY
+            RAISE EXCEPTION 'A matricula ou o codigo da sala não está cadastrado no sistema'; 
+        ELSIF v_constraint = 'chk_participantes_valido' THEN 
+            RAISE EXCEPTION 'É necessário ao menos UM participante'; 
+        ELSIF v_constraint = 'chk_horario_valido' THEN 
+            RAISE EXCEPTION 'É necessário que o horario inicial seja depois do final'; 
+        ELSIF v_constraint = 'chk_intervalo_reserva' THEN 
+            RAISE EXCEPTION 'Uma reserva não pode exceder 4 horas'; 
+        ELSIF v_constraint = 'chk_reserva_hora' THEN 
+            RAISE EXCEPTION 'As salas só podem ser reservadas das 8:00 até as 18:00'; 
+        ELSIF v_constraint = 'chk_reserva_conflito' THEN 
+            RAISE EXCEPTION 'Já há uma reserva nesse horário e nessa sala'; 
+        ELSE
+            RAISE;
+        END IF;
+END $$;
 
 CREATE OR REPLACE FUNCTION taxa_ocupacao(p_sala VARCHAR(80), p_mes DATE)
 RETURNS NUMERIC(5,2)
