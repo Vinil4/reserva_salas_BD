@@ -177,15 +177,15 @@ class TelaRelatorio(Screen):
             cheios = round(min(taxa, 100) / 100 * LARGURA_BARRA)
             barra = "█" * cheios + "░" * (LARGURA_BARRA - cheios)
             tabela.add_row(
-                f"{linha['cod_sala']} - {linha['sala']}",
+                f"{linha['codigo']} - {linha['sala']}",
                 str(linha["reservas"]),
-                f"{float(linha['horas']):.1f} h",
+                f"{float(linha['ocupacao_horas']):.1f} h",
                 f"{taxa:.2f}%",
                 barra,
-                key=str(linha["cod_sala"]),
+                key=str(linha["codigo"]),
             )
 
         total_reservas = sum(linha["reservas"] for linha in linhas)
-        total_horas = sum(float(linha["horas"]) for linha in linhas)
+        total_horas = sum(float(linha["ocupacao_horas"]) for linha in linhas)
         self.sub_title = (f"Ocupação de {MESES[self.mes.month - 1]}/{self.mes.year}: "
                           f"{total_reservas} reserva(s), {total_horas:.1f} h")
