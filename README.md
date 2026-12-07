@@ -51,6 +51,7 @@ python main.py
 ![ANA_2](tests/ANALYSE_2.jpeg)
 
 #### Conclusão 
+Após a implementação dos índices, o EXPLAIN ANALYZE registrou um ganho de desempenho expressivo em termos percentuais, reduzindo o tempo de execução de 0.875 ms para 0.081 ms na segunda consulta. Embora essa diferença na casa dos milissegundos seja imperceptível na prática devido ao volume pequeno da tabela atual, o resultado valida a eficiência do índice, cuja discrepância visual e impacto real se tornam evidentes apenas em tabelas de grande escala.
 
 ### Acessos simultâneos 
 
