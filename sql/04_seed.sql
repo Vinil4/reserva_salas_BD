@@ -9,14 +9,15 @@ INSERT INTO sala (codigo, andar, centro, nome, capacidade) VALUES
 
 INSERT INTO usuario
 (matricula, nome, data_nasc, email, cargo, is_flamengo) VALUES
+(6767676, 'Cabelo de Boneca', '1967-05-10', 'cabelo@chiquechique.br', 'Professor', TRUE),
 (2023001, 'Joao Silva', '2002-05-10', 'joao@universidade.br', 'Aluno', TRUE),
-(2023002, 'Maria Santos', '2001-08-15', 'maria@universidade.br', 'Aluna', FALSE),
+(2023002, 'Maria Santos', '2001-08-15', 'maria@universidade.br', 'Aluno', FALSE),
 (2023003, 'Pedro Oliveira', '2000-02-20', 'pedro@universidade.br', 'Aluno', TRUE),
-(2023004, 'Ana Costa', '1999-11-30', 'ana@universidade.br', 'Professora', FALSE),
+(2023004, 'Ana Costa', '1999-11-30', 'ana@universidade.br', 'Professor', FALSE),
 (2023005, 'Lucas Ferreira', '2003-04-12', 'lucas@universidade.br', 'Aluno', TRUE),
-(2023006, 'Beatriz Souza', '2001-09-25', 'beatriz@universidade.br', 'Aluna', FALSE),
+(2023006, 'Beatriz Souza', '2001-09-25', 'beatriz@universidade.br', 'Aluno', FALSE),
 (2023007, 'Carlos Mendes', '1998-06-18', 'carlos@universidade.br', 'Tecnico', TRUE),
-(2023008, 'Juliana Lima', '2002-12-05', 'juliana@universidade.br', 'Aluna', FALSE);
+(2023008, 'Juliana Lima', '2002-12-05', 'juliana@universidade.br', 'Aluno', FALSE);
 
 INSERT INTO recurso (nome, categoria) VALUES
 ('Computador', 'Informatica'),
