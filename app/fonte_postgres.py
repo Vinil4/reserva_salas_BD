@@ -51,7 +51,7 @@ def agenda_dia(cod_sala: str | None, dia: date) -> list[dict]:
 
 
 def reservas_usuario(matricula: int) -> list[dict]:
-    return _executar("SELECT * FROM v_reservas_usuario WHERE matricula = %s ORDER BY data, inicio", (matricula,))
+    return _executar("SELECT * FROM v_reservas_usuario WHERE matricula = %s AND data >= CURRENT_DATE ORDER BY data, inicio", (matricula,))
 
 
 def criar_reserva(matricula: int, cod_sala: str, data_reserva: date, hora_inicio: time, hora_fim: time, participantes: int, objetivo: str | None) -> int:
