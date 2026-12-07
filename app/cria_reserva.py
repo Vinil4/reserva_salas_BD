@@ -8,6 +8,7 @@ from textual.widgets import Header, Footer, Input, MaskedInput, Button, Select
 
 from app import fonte_postgres as fonte
 from app.erros import ErroBanco
+from app.imagem import Imagem
 
 
 class TelaCriaReserva(Screen):
@@ -34,6 +35,7 @@ class TelaCriaReserva(Screen):
 
     def compose(self) -> ComposeResult:
         yield Header()
+        yield Imagem("Flamengo-RJ.png")
         salas = [(f"{s['codigo']} - {s['nome']} ({s['centro']}, {s['andar']}º andar, "
                   f"{s['capacidade']} lugares)", s["codigo"])
                  for s in fonte.listar_salas()]

@@ -33,13 +33,7 @@ def reservas_usuario(matricula: int) -> list[dict]:
     raise NotImplementedError
 
 
-def criar_reserva(matricula: int, cod_sala: str, data_reserva: date,
-                  hora_inicio: time, hora_fim: time, participantes: int, objetivo: str | None) -> int:
-    raise NotImplementedError
-
-
-def editar_reserva(cod_reserva: int, matricula: int, cod_sala: str, data_reserva: date,
-                   hora_inicio: time, hora_fim: time, participantes: int, objetivo: str | None) -> None:
+def criar_reserva(matricula: int, cod_sala: str, data_reserva: date, hora_inicio: time, hora_fim: time, participantes: int, objetivo: str | None) -> int:
     raise NotImplementedError
 
 

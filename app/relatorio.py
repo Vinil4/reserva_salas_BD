@@ -8,6 +8,7 @@ from textual.widgets import Header, Footer, Input, MaskedInput, DataTable, Butto
 
 from app import fonte_postgres as fonte
 from app.erros import ErroBanco
+from app.imagem import Imagem
 
 MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho",
          "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
@@ -99,6 +100,7 @@ class TelaRelatorio(Screen):
 
     def compose(self) -> ComposeResult:
         yield Header()
+        yield Imagem("one-piece-calavera.png")
         with Horizontal(id="filtros"):
             yield MaskedInput(template="00/0000", placeholder="MM/AAAA", id="mes")
             yield Button("Detalhes da sala", id="detalhes")

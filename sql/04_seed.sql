@@ -77,55 +77,29 @@ INSERT INTO reserva
 (2023008, 'SALA-102', CURRENT_DATE + 5,
  '10:00', '12:00', 20, 'Trabalho em grupo');
 
-WITH salas_num AS (SELECT codigo, capacidade, (ROW_NUMBER() OVER (ORDER BY codigo) - 1)::INT AS sala_id FROM sala),
-    usuarios_n AS (SELECT matricula, (ROW_NUMBER() OVER (ORDER BY matricula) - 1)::INT AS user_id FROM usuario),
-    total_salas AS (SELECT COUNT(*)::INT AS quant FROM sala),
-    total_usuarios AS (SELECT COUNT(*)::INT AS quant FROM usuario),
-    agenda_base AS (SELECT i,
-                        ((i - 1) / (ts.quant * 4))::INT AS offset_dias,
-                        (((i - 1) % (ts.quant * 4)) / 4)::INT AS sala_id,
-                        (((i - 1) % (ts.quant * 4)) % 4)::INT AS horario_id,
-                        ((i - 1) % tu.quant)::INT AS user_id
-                    FROM generate_series(1, 10000) AS i CROSS JOIN total_salas ts CROSS JOIN total_usuarios tu)
+INSERT INTO reserva (matricula_usuario, cod_sala, data_reserva, hora_inicio, hora_fim, participantes, objetivo, reserva_status)
+SELECT 2023001 + ((dia + h) % 8),
+       s.codigo,
+       CURRENT_DATE - dia,
+       TIME '08:00' + (h * INTERVAL '2 hours'),
+       TIME '10:00' + (h * INTERVAL '2 hours'),
+       1 + FLOOR(RANDOM() * s.capacidade)::INT,
+       (ARRAY['Aula', 'Monitoria', 'Palestra', 'Reuniao'])[1 + h],
+       (CASE WHEN RANDOM() < 0.1 THEN 'CANCELADA' ELSE 'ATIVA' END)::status_reserva
+FROM generate_series(1, 500) AS dia
+CROSS JOIN generate_series(0, 3) AS h
+CROSS JOIN sala s;
 
-    INSERT INTO reserva (matricula_usuario, cod_sala, data_reserva, hora_inicio, hora_fim, participantes, objetivo, reserva_status)
-    SELECT u.matricula,
-           s.codigo,
-           CURRENT_DATE - 1 - a.offset_dias,
-           TIME '08:00' + a.horario_id * INTERVAL '2 hours',
-           TIME '10:00' + a.horario_id * INTERVAL '2 hours',
-           1 + FLOOR(RANDOM() * s.capacidade)::INT,
-           (ARRAY['Aula de programacao', 'Projeto de pesquisa', 'Reuniao academica', 'Monitoria',
-                  'Palestra', 'Grupo de estudos', 'Reuniao tecnica', 'Trabalho em grupo'])[1 + a.i % 8],
-           (CASE WHEN a.i % 10 = 0 THEN 'CANCELADA' ELSE 'ATIVA' END)::status_reserva
-    FROM agenda_base a
-    JOIN salas_num s ON s.sala_id = a.sala_id
-    JOIN usuarios_n u ON u.user_id = a.user_id;
+INSERT INTO reserva (matricula_usuario, cod_sala, data_reserva, hora_inicio, hora_fim, participantes, objetivo)
+SELECT 2023000 + n,
+       s.codigo,
+       CURRENT_DATE + (7 * n),
+       '14:00',
+       '16:00',
+       1 + FLOOR(RANDOM() * s.capacidade)::INT,
+       'Reuniao'
+FROM generate_series(1, 8) AS n
+CROSS JOIN sala s
+WHERE s.codigo = 'SALA-301';
 
-WITH salas_num AS (SELECT codigo, capacidade, (ROW_NUMBER() OVER (ORDER BY codigo) - 1)::INT AS sala_id FROM sala),
-    usuarios_n AS (SELECT matricula, (ROW_NUMBER() OVER (ORDER BY matricula) - 1)::INT AS user_id FROM usuario),
-    total_salas AS (SELECT COUNT(*)::INT AS quant FROM sala),
-    total_usuarios AS (SELECT COUNT(*)::INT AS quant FROM usuario),
-    total_dias AS (SELECT ((DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '2 months')::DATE - CURRENT_DATE - 1) AS quant),
-    agenda_futura AS (SELECT i,
-                        ((i - 1) / (ts.quant * 4))::INT AS offset_dias,
-                        (((i - 1) % (ts.quant * 4)) / 4)::INT AS sala_id,
-                        (((i - 1) % (ts.quant * 4)) % 4)::INT AS horario_id
-                    FROM total_salas ts CROSS JOIN total_dias td CROSS JOIN total_usuarios tu
-                    CROSS JOIN generate_series(1, ts.quant * 4 * td.quant) AS i
-                    WHERE i % ((ts.quant * 4 * td.quant) / (tu.quant * 2)) = 0),
-    agenda_numerada AS (SELECT *, (ROW_NUMBER() OVER (ORDER BY i) - 1)::INT AS k FROM agenda_futura)
-    INSERT INTO reserva (matricula_usuario, cod_sala, data_reserva, hora_inicio, hora_fim, participantes, objetivo, reserva_status)
-    SELECT u.matricula,
-           s.codigo,
-           CURRENT_DATE + 1 + a.offset_dias,
-           TIME '08:00' + a.horario_id * INTERVAL '2 hours',
-           TIME '10:00' + a.horario_id * INTERVAL '2 hours',
-           1 + FLOOR(RANDOM() * s.capacidade)::INT,
-           (ARRAY['Aula de programacao', 'Projeto de pesquisa', 'Reuniao academica', 'Monitoria',
-                  'Palestra', 'Grupo de estudos', 'Reuniao tecnica', 'Trabalho em grupo'])[1 + a.i % 8],
-           'ATIVA'
-    FROM agenda_numerada a
-    JOIN salas_num s ON s.sala_id = a.sala_id
-    JOIN usuarios_n u ON u.user_id = a.k / 2
-    ON CONFLICT DO NOTHING;
+REFRESH MATERIALIZED VIEW ocupacao_mensal;

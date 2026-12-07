@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS usuario CASCADE;
 
 DROP TYPE IF EXISTS estado_conservacao_tipo CASCADE;
 DROP TYPE IF EXISTS status_reserva CASCADE;
+--limpeza antes de criar tudo
 
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE TYPE estado_conservacao_tipo AS ENUM ('BOM', 'REGULAR', 'RUIM');
@@ -51,8 +52,8 @@ CREATE TABLE recurso(
 );
 
 CREATE TABLE sala_recurso(
-    cod_sala VARCHAR(80) NOT NULL REFERENCES sala(codigo) ON DELETE CASCADE,
-    cod_recurso INTEGER NOT NULL REFERENCES recurso(cod_recurso) ON DELETE RESTRICT,
+    cod_sala VARCHAR(80) NOT NULL REFERENCES sala(codigo) ON DELETE CASCADE, -- caso a sala não exista, nao tem motivo pra existir relação entre sala e recurso
+    cod_recurso INTEGER NOT NULL REFERENCES recurso(cod_recurso) ON DELETE RESTRICT, -- nao deixa o recurso ser apagado caso ainda tenha relação com a sala para manter o historico
     quantidade INTEGER NOT NULL DEFAULT 1,
     estado_conservacao estado_conservacao_tipo NOT NULL DEFAULT 'BOM',
 
@@ -62,8 +63,8 @@ CREATE TABLE sala_recurso(
 
 CREATE TABLE reserva(
     cod_reserva INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    matricula_usuario INTEGER NOT NULL REFERENCES usuario(matricula) ON DELETE RESTRICT,
-    cod_sala VARCHAR(80) NOT NULL REFERENCES sala(codigo) ON DELETE RESTRICT,
+    matricula_usuario INTEGER NOT NULL REFERENCES usuario(matricula) ON DELETE RESTRICT, -- não deixa o usuario ser apagado enquanto ainda tiver sua reserva, faz sentido pra identificar
+    cod_sala VARCHAR(80) NOT NULL REFERENCES sala(codigo) ON DELETE RESTRICT, -- não deixa apagar a sala pra manter o historico de ocupação
     data_reserva DATE NOT NULL DEFAULT CURRENT_DATE,
     hora_inicio TIME NOT NULL,
     hora_fim TIME NOT NULL,

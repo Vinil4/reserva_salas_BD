@@ -6,6 +6,7 @@ from textual.widgets import Header, Footer, Input, DataTable, Button, Static
 
 from app import fonte_postgres as fonte
 from app.erros import ErroBanco
+from app.imagem import Imagem
 
 
 class ConfirmaCancelamento(ModalScreen[bool]):
@@ -75,6 +76,7 @@ class TelaCancelaReserva(Screen):
 
     def compose(self) -> ComposeResult:
         yield Header()
+        yield Imagem("Flamengo-RJ.png")
         yield Input(placeholder="matrícula + Enter", type="integer", id="matricula")
         yield DataTable(id="tabela", cursor_type="row", zebra_stripes=True)
         yield Footer()

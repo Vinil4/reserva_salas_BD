@@ -5,6 +5,7 @@ from app.agenda import TelaAgenda
 from app.cria_reserva import TelaCriaReserva
 from app.cancela_reserva import TelaCancelaReserva
 from app.relatorio import TelaRelatorio
+from app.imagem import Imagem
 
 
 class MenuApp(App):
@@ -14,10 +15,14 @@ class MenuApp(App):
     #menu {
         height: 1fr;
     }
+    #brasao {
+        width: 60%;
+    }
     """
 
     def compose(self) -> ComposeResult:
         yield Header()
+        yield Imagem("Flamengo-RJ.png", id="brasao")
         yield OptionList(
             Option("Agenda da sala no dia", id="agenda"),
             Option("Criar reserva", id="criar"),

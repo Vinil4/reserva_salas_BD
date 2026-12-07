@@ -1,6 +1,8 @@
 DROP MATERIALIZED VIEW IF EXISTS ocupacao_mensal CASCADE;
 DROP VIEW IF EXISTS v_agenda_dia CASCADE;
 DROP VIEW IF EXISTS v_reservas_usuario CASCADE;
+DROP VIEW IF EXISTS v_salas CASCADE;
+DROP VIEW IF EXISTS v_recursos_sala CASCADE;
 
 CREATE VIEW v_agenda_dia AS
 SELECT
@@ -37,6 +39,7 @@ FROM reserva r
 JOIN usuario u ON u.matricula = r.matricula_usuario
 JOIN sala s ON s.codigo = r.cod_sala;
 
+
 CREATE MATERIALIZED VIEW ocupacao_mensal AS
 SELECT
     s.codigo as codigo,
@@ -47,7 +50,18 @@ SELECT
             EXTRACT(EPOCH FROM (r.hora_fim - r.hora_inicio)) / 3600
         ),
         2
-    ) as ocupacao_horas
+    ) as ocupacao_horas,
+    COUNT(*) AS reservas
 FROM reserva r
 JOIN sala s ON s.codigo = r.cod_sala
+WHERE r.reserva_status = 'ATIVA'
 GROUP BY DATE_TRUNC('month', r.data_reserva), s.codigo, s.nome;
+
+CREATE VIEW v_salas AS
+SELECT codigo, nome, centro, andar, capacidade
+FROM sala;
+
+CREATE VIEW v_recursos_sala AS
+SELECT sr.cod_sala, r.cod_recurso, r.nome, r.categoria, sr.quantidade, sr.estado_conservacao
+FROM sala_recurso sr
+JOIN recurso r ON r.cod_recurso = sr.cod_recurso;

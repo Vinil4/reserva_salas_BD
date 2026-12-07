@@ -18,7 +18,7 @@ BEGIN
     END IF;
 
 	INSERT INTO log_reserva(cod_reserva, autor, operacao)
-   	VALUES (v_cod_reserva , user, v_operacao);
+   	VALUES (v_cod_reserva , session_user, v_operacao);
 
     IF TG_OP = 'DELETE' THEN
     	RETURN OLD;
@@ -91,7 +91,7 @@ FOR EACH ROW
 EXECUTE FUNCTION reg_func();
 
 CREATE OR REPLACE PROCEDURE criar_reserva(IN p_matricula INTEGER, IN p_cod_sala VARCHAR(80), IN p_data DATE,
-    IN p_hora_inicio TIME, IN p_hora_fim TIME, IN p_participantes INTEGER, IN p_objetivo VARCHAR(80))
+    IN p_hora_inicio TIME, IN p_hora_fim TIME, IN p_participantes INTEGER, IN p_objetivo VARCHAR(80), INOUT p_cod_reserva INTEGER DEFAULT NULL)
 LANGUAGE PLPGSQL
 AS $$
 DECLARE
@@ -99,14 +99,14 @@ DECLARE
     v_constraint TEXT;
     v_attr       TEXT;
 BEGIN
-    IF (p_data_reserva + p_hora_inicio) <= (now() AT TIME ZONE 'America/Sao_Paulo') THEN
+    IF (p_data + p_hora_inicio) <= (now() AT TIME ZONE 'America/Sao_Paulo') THEN
         RAISE EXCEPTION 'Não é possível reservar no passado.';
     END IF;
 
     INSERT INTO reserva
     (matricula_usuario, cod_sala, data_reserva,
      hora_inicio, hora_fim, participantes, objetivo)
-    VALUES (p_matricula, p_cod_sala, p_data, p_hora_inicio, p_hora_fim, p_participantes, p_objetivo);
+    VALUES (p_matricula, p_cod_sala, p_data, p_hora_inicio, p_hora_fim, p_participantes, p_objetivo) RETURNING cod_reserva INTO p_cod_reserva;
 
 EXCEPTION
     WHEN OTHERS THEN
@@ -116,19 +116,19 @@ EXCEPTION
             v_attr       = COLUMN_NAME;
 
         IF v_sqlstate = '23502' THEN -- NOT NULL
-            RAISE EXCEPTION 'Valor % não foi informado', v_attr; 
+            RAISE EXCEPTION 'Valor % não foi informado', v_attr;
         ELSIF v_sqlstate = '23503' THEN -- FOREING KEY
-            RAISE EXCEPTION 'A matricula ou o codigo da sala não está cadastrado no sistema'; 
-        ELSIF v_constraint = 'chk_participantes_valido' THEN 
-            RAISE EXCEPTION 'É necessário ao menos UM participante'; 
-        ELSIF v_constraint = 'chk_horario_valido' THEN 
-            RAISE EXCEPTION 'É necessário que o horario inicial seja depois do final'; 
-        ELSIF v_constraint = 'chk_intervalo_reserva' THEN 
-            RAISE EXCEPTION 'Uma reserva não pode exceder 4 horas'; 
-        ELSIF v_constraint = 'chk_reserva_hora' THEN 
-            RAISE EXCEPTION 'As salas só podem ser reservadas das 8:00 até as 18:00'; 
-        ELSIF v_constraint = 'chk_reserva_conflito' THEN 
-            RAISE EXCEPTION 'Já há uma reserva nesse horário e nessa sala'; 
+            RAISE EXCEPTION 'A matricula ou o codigo da sala não está cadastrado no sistema';
+        ELSIF v_constraint = 'chk_participantes_valido' THEN
+            RAISE EXCEPTION 'É necessário ao menos UM participante';
+        ELSIF v_constraint = 'chk_horario_valido' THEN
+            RAISE EXCEPTION 'É necessário que o horario final seja depois do inicial';
+        ELSIF v_constraint = 'chk_intervalo_reserva' THEN
+            RAISE EXCEPTION 'Uma reserva não pode exceder 4 horas';
+        ELSIF v_constraint = 'chk_reserva_hora' THEN
+            RAISE EXCEPTION 'As salas só podem ser reservadas das 8:00 até as 18:00';
+        ELSIF v_constraint = 'chk_reserva_conflito' THEN
+            RAISE EXCEPTION 'Já há uma reserva nesse horário e nessa sala';
         ELSE
             RAISE;
         END IF;
@@ -143,14 +143,44 @@ DECLARE
     horas_dias CONSTANT INTEGER := 10;
     dias_mes INTEGER;
 BEGIN
-    dias_mes := DATE_PART('days', 
+    dias_mes := DATE_PART('days',
         p_mes
-        + '1 MONTH'::INTERVAL 
+        + '1 MONTH'::INTERVAL
         - '1 DAY'::INTERVAL
     );
     SELECT COALESCE((ocupacao_horas / (horas_dias * dias_mes)) * 100, 0) INTO taxa
     FROM ocupacao_mensal o
-    WHERE o.sala = p_sala AND o.mes = p_mes;
+    WHERE o.codigo = p_sala AND o.mes = p_mes;
 
     RETURN taxa;
+END $$;
+
+
+CREATE OR REPLACE PROCEDURE cancelar_reserva(IN p_cod_reserva INTEGER, IN p_matricula INTEGER)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_dono INTEGER;
+    v_status status_reserva;
+    v_inicio TIMESTAMP;
+BEGIN
+    SELECT matricula_usuario, reserva_status, data_reserva + hora_inicio
+    INTO v_dono, v_status, v_inicio
+    FROM reserva
+    WHERE cod_reserva = p_cod_reserva
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'reserva % não existe', p_cod_reserva;
+    END IF;
+    IF v_dono <> p_matricula THEN
+        RAISE EXCEPTION 'Só quem fez a reserva pode cancelar';
+    END IF;
+    IF v_status = 'CANCELADA' THEN
+        RAISE EXCEPTION 'reserva % já está cancelada.', p_cod_reserva;
+    END IF;
+    IF v_inicio <= (now() AT TIME ZONE 'America/Sao_Paulo') THEN
+        RAISE EXCEPTION 'Não é possível cancelar uma reserva que já passou.';
+    END IF;
+    UPDATE reserva SET reserva_status = 'CANCELADA' WHERE cod_reserva = p_cod_reserva;
 END $$;
