@@ -32,42 +32,64 @@ for f in sql/0*.sql; do docker compose exec -T db psql -U postgres -d reserva_sa
 docker compose exec db psql -U app_reservas -d reserva_salas
 ```
 
-## Demo
+## Interface
 
-### Terminal 1 e Terminal 2
+```bash
+python main.py
+```
+
+## Testes
+
+### Uso de Indicie
+
+#### Sem usar Indicies
+
+![ANA_1](tests/ANALYSE_1.jpeg)
+
+#### Usando Indicies
+
+![ANA_2](tests/ANALYSE_2.jpeg)
+
+#### Conclusão 
+
+### Acessos simultâneos 
+
+#### Terminal 1 e Terminal 2
 
 ```bash
 docker compose exec db psql -U app_reservas -d reserva_salas
 ```
 
-### 1. Terminal 1
+#### 1. Terminal 1
 
 ```sql
 BEGIN;
-CALL criar_reserva(2023001, 'SALA-101', CURRENT_DATE + 20, '16:00', '18:00', 5, 'Terminal 1');
+CALL criar_reserva(6767676, 'SALA-101', CURRENT_DATE + 22, '16:00', '18:00', 5, 'Terminal 1');
 ```
 
-### 2. Terminal 2
+#### 2. Terminal 2
 
 ```sql
 BEGIN;
-CALL criar_reserva(2023002, 'SALA-101', CURRENT_DATE + 20, '16:00', '18:00', 5, 'Terminal 2');
+CALL criar_reserva(6767676, 'SALA-101', CURRENT_DATE + 22, '16:00', '18:00', 5, 'Terminal 1');
 ```
+Após executar esse comando, o seguinte ocorre:
 
-### 3. Terminal 1
+![SIM_1](tests/SIMULTANEOUS_1.png)
+
+Observe que a transação no terminal 2 fica suspensa enquanto a transação do terminal 1 ocorre. Ao concluirmos essa primeira transação:
+
+#### 3. Terminal 1
 
 ```sql
 COMMIT;
 ```
+![SIM_2](tests/SIMULTANEOUS_2.png)
 
-### 4. Terminal 2
+A segunda transação apresenta erro. Assim, é necessário cancelar ela é necessário um ROLLBACK:
+
+#### 4. Terminal 2
 
 ```sql
 ROLLBACK;
-```
-
-## Interface
-
-```bash
-python main.py
 ```
