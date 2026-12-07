@@ -37,7 +37,11 @@ docker compose exec db psql -U app_reservas -d reserva_salas
 ```bash
 python main.py
 ```
-
+### Justificando terceira forma normal (3FN)
+  1FN - Nenhuma tabela tem campo multivalorado, todos os campos das tabelas guardam somente 1 valor.
+  2FN - Todos os campos que não fazem parte da chave primária dependem da chave inteira. A única tabela em que isso poderia gerar dúvida é a sala_recurso, por ter chave composta. Porém, quantidade e estado_conservacao dependem das duas chaves juntas, e o nome do recurso fica na tabela recurso.
+  3FN -  Nenhum campo depende de outro que não seja chave. A tabela reserva guarda só a matrícula e o código da sala, sem copiar dados do usuário ou da sala, então é possível alterar uma sala sem mexer nas reservas.
+  
 ## Testes
 
 ### Uso de Indicie
